@@ -9,7 +9,8 @@ export interface Card {
     rank: '9' | '10' | 'J' | 'Q' | 'K' | 'A';
 }
 
-export type Hand = Record<Seat, Card | null>;
+export type Hand = Record<Seat, Card[]>;
+export type CurrentTrick = Record<Seat, Card | null>;
 
 export interface Trump {
     caller: Seat;
@@ -19,10 +20,10 @@ export interface Trump {
 export interface GameStat {
     dealer: Seat;
     phase: 'lobby' | 'betting' | 'dealing' | 'playing' | 'roundEnd';
-    hands: Record<Seat, Card[]>;
+    hands: Hand;
     trump: Trump | null;
     leadCard: Card | null;
     turn: Seat;
-    currentTricks: Hand;
+    currentTricks: CurrentTrick;
 }
 

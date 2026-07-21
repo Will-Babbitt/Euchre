@@ -1,4 +1,4 @@
-import type { Card } from './types';
+import type { Card, Hand, Seat } from './types';
 
 export const DECK: Card[] = [
     { suit: 'hearts', rank: '9' },
@@ -30,18 +30,87 @@ export const DECK: Card[] = [
     { suit: 'spades', rank: 'A' },
 ];
 
+export const fisherYatesShuffle = (deck: Card[]): Card[] => {
+    console.log('Shuffling deck w/ Fisher-Yates algorithm');
+    const shuffledDeck = [...deck];
+    for (let i = 1; i < shuffledDeck.length; i++) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffledDeck[i], shuffledDeck[j]] = [shuffledDeck[j], shuffledDeck[i]];
+    }
+    return shuffledDeck;
+}
 
-export const riffleShuffle = (deck: Card[]): Card[] => {
+export const riffleShuffle = (deck: Card[], perfectShuffle = false): Card[] => {
+    console.log('Shuffling deck w/ riffle shuffle');
+    const mid = Math.floor(deck.length / 2);
+    const left = deck.slice(0, mid);
+    const right = deck.slice(mid);
+    const shuffledDeck: Card[] = [];
+    let i = 0;
+
+    while (left.length || right.length) {
+        if (perfectShuffle) {
+            const shouldTakeLeft = (i % 2 === 0 && left.length) || !right.length;
+            shuffledDeck.push(shouldTakeLeft ? left.shift()! : right.shift()!);
+            i++;
+        } else if (left.length && (!right.length || Math.random() < 0.5)) {
+            shuffledDeck.push(left.shift()!);
+        } else if (right.length) {
+            shuffledDeck.push(right.shift()!);
+        }
+    }
+    return shuffledDeck;
+};
+
+export const cutDeck = (deck: Card[]): Card[] => {
+    console.log('Cutting deck');
+    const cutIndex = Math.floor(Math.random() * deck.length);
+    const cutDeck = deck.slice(cutIndex).concat(deck.slice(0, cutIndex));
+    return cutDeck;
+}
+
+export const shuffleDeck = (deck: Card[]): Card[] => {
     console.log('Shuffling deck');
-    return deck;
+    let cards = [...deck];
+    cards = riffleShuffle(cards);
+    cards = riffleShuffle(cards);
+    cards = riffleShuffle(cards);
+    cards = cutDeck(cards);
+    cards = cutDeck(cards);
+    cards = riffleShuffle(cards);
+    cards = riffleShuffle(cards);
+    cards = riffleShuffle(cards);
+    cards = cutDeck(cards);
+    cards = cutDeck(cards);
+    cards = riffleShuffle(cards);
+    return cards;
 };
 
 
-export const dealHand = (): Card[] => {
+export const dealHand = (cards: Card[]): Hand => {
     console.log('Dealing hand');
+    const hand: Hand = {
+        0: [],
+        1: [],
+        2: [],
+        3: [],
+    };
 
+    for (let i = 0; i < 8; i++) {
+        const seat = i % 4 as Seat;
+        console.debug(`Dealing to player ${seat}`);
+        const count = i < 4
+            ? (seat % 2 === 0 ? 3 : 2)
+            : (seat % 2 === 0 ? 2 : 3);
+        hand[seat] = hand[seat].concat(cards.splice(0, count));
+    }
 
+    return hand;
+};
 
-
-    return DECK;
+export const shuffleAndDeal = (): Hand => {
+    console.log('Shuffling and dealing');
+    const shuffledDeck = shuffleDeck([...DECK]);
+    const hand = dealHand(shuffledDeck);
+    return hand;
 };
